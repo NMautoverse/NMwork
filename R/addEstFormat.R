@@ -6,6 +6,7 @@
 ##'     createParameterTable).
 ##' @param source.ci Source of confidence intervals. "cov" for "Covariance step", "boot" for bootstrap, and "" for nothing.
 ##' @param rse.cov Include relative standard error estimate based on covariate step? Default is TRUE if source=="cov" and FALSE if not.
+##' @keywords internal
 
 addEstFormat <- function(pars,source.ci="cov",rse.cov){
 

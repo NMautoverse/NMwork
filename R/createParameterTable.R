@@ -146,116 +146,116 @@
 ### should be estimated and non-zero?
 
 createParameterTable <- function(file.lst,args.ParsText=NULL,df.repair=NULL,by.repair="symbol",df.labs,drop.symbol,file.ext,df.boot,df.panels,script=NULL){
-### If NMcalc version < 0.0.3 we need to define CVlnorm
-    CVlnorm <- function(omega){
-        sqrt(exp(omega)-1)
-    }
-    invlogit <- function(x) 1/(1+exp(-x))
+  ### If NMcalc version < 0.0.3 we need to define CVlnorm
+  CVlnorm <- function(omega){
+    sqrt(exp(omega)-1)
+  }
+  invlogit <- function(x) 1/(1+exp(-x))
 
-    if(missing(drop.symbol)) drop.symbol <- NULL
-    if(missing(df.labs)) df.labs <- NULL
-    if(missing(df.boot)) df.boot <- NULL
-    if(is.character(script)) script <- scriptPaths(script)
+  if(missing(drop.symbol)) drop.symbol <- NULL
+  if(missing(df.labs)) df.labs <- NULL
+  if(missing(df.boot)) df.boot <- NULL
+  if(is.character(script)) script <- scriptPaths(script)
 
-    if(!is.null(file.lst)){
-        if(length(file.lst)>1) {
-            args <- NMdata:::getArgs(sys.call(),parent.frame())
-            res <- dtapply(file.lst,function(f){
-                args2 <- args
-                args2$file.lst <- f
-                do.call(createParameterTable,args2)
-            },element.name='file.lst',fill=TRUE,as.fun="data.table")
-            return(res)
-        } else {
-            lines <- readLines(file.lst,warn=FALSE)
-        }
-        
-    }
-   
-    if(missing(file.ext)) file.ext <- file.lst    
-
-### parameters are assumed to be concistently labeled in $THETA,
-### $OMEGA and $SIGMA sections
-
-### Off-diagonal elements are automatically identified by NMreadParsText().
-    
-    pars <- NMreadExt(file=file.ext,as.fun="data.table")
-  
-    if(is.null(df.labs)){
-        labs <- do.call(NMreadParsText,
-                        as.list(c(args.ParsText,file=file.lst,as.fun="data.table"))
-                        )
+  if(!is.null(file.lst)){
+    if(length(file.lst)>1) {
+      args <- NMdata:::getArgs(sys.call(),parent.frame())
+      res <- dtapply(file.lst,function(f){
+        args2 <- args
+        args2$file.lst <- f
+        do.call(createParameterTable,args2)
+      },element.name='file.lst',fill=TRUE,as.fun="data.table")
+      return(res)
     } else {
-        labs <- df.labs
+      lines <- readLines(file.lst,warn=FALSE)
     }
+    
+  }
+  
+  if(missing(file.ext)) file.ext <- file.lst    
 
-    
-    
-    ## dropping model from labs. Since the parameter estimates are
-    ## coming from NMreadExt, it seems more accurate to carry the
-    ## model name over from there.
-    labs[,setdiff(colnames(labs),"model"),with=FALSE]
-    
-    ## we need a pars with anything found in labels, plus estimated omega and sigma off-diags
-    pars.found <- merge(
-        pars
-       ,
-        labs[,.(parameter)]
-       ,by="parameter",all.y=TRUE)
-    pars <- pars[parameter%in%pars.found[,parameter]|(FIX==0 & i!=j)]
-    ## only for debugging
-    pars0 <- copy(pars)
+  ### parameters are assumed to be concistently labeled in $THETA,
+  ### $OMEGA and $SIGMA sections
 
-    
-    
-    ## compareCols(pars0,labs)
-    pars <- mergeCheck(
-        pars0
-       ,
-        labs[,!(c("i","j","par.type"))]
-       ,by=intersect(intersect(colnames(pars0),colnames(labs)),cc(parameter)),
-        all.x=T,
-        ## common.cols="merge.by"
-        common.cols="drop.y"
-       ,as.fun="data.table"
-       ,quiet=TRUE
-    )
-    
-##### group parameters
+  ### Off-diagonal elements are automatically identified by NMreadParsText().
+  
+  pars <- NMreadExt(file=file.ext,as.fun="data.table")
+  
+  if(is.null(df.labs)){
+    labs <- do.call(NMreadParsText,
+                    as.list(c(args.ParsText,file=file.lst,as.fun="data.table"))
+                    )
+  } else {
+    labs <- df.labs
+  }
 
-#### guideline todo: How to define sigmas?
-    
-### Guideline for panel column:
-    ## THETA: struct (default), cov, RV
-    ## OMEGA: IIV/BSV (default), IOV/BOV
-    ## OMEGA off diag: (handled automatically)
-    
-### trans:
-    ## THETA: none (default), log, logit, addErr/SD, propErr/CV
-    ## OMEGA: lognormal (default), normal
-    ## OMEGA: off diag: (handled automatically)
-    
-    if(!"panel"%in%colnames(pars)) pars[,panel:=NA_character_]
-    ## if(!"panel"%in%colnames(pars)) pars[,panel:=par.type]
-    pars[is.na(panel)&par.type=="THETA",panel:="FixedEff"]
-    ## pars[par.type=="THETA"&trans%in%cc(addErr,propErr),parGRP:="resVar"]
-    ## pars[par.type=="THETA"&symbol%in%cc(ADDP,ADDM,PROPP,PROPM),parGRP:="resVar"]
-    
-    pars[is.na(panel)&par.type=="OMEGA"&i==j,panel:="IIV"]
-    pars[par.type=="OMEGA"&panel=="BSV",panel:="IIV"]
-    pars[par.type=="OMEGA"&panel=="BOV",panel:="IOV"]
-    pars[is.na(panel)&par.type=="OMEGA"&i!=j,panel:="OMEGAcorr"]
+  
+  
+  ## dropping model from labs. Since the parameter estimates are
+  ## coming from NMreadExt, it seems more accurate to carry the
+  ## model name over from there.
+  labs[,setdiff(colnames(labs),"model"),with=FALSE]
+  
+  ## we need a pars with anything found in labels, plus estimated omega and sigma off-diags
+  pars.found <- merge(
+    pars
+   ,
+    labs[,.(parameter)]
+   ,by="parameter",all.y=TRUE)
+  pars <- pars[parameter%in%pars.found[,parameter]|(FIX==0 & i!=j)]
+  ## only for debugging
+  pars0 <- copy(pars)
 
-    pars[is.na(panel)&par.type=="SIGMA"&i==j,panel:="resvar"]
-    pars[is.na(panel)&par.type=="SIGMA"&i!=j,panel:="SIGMAcorr"]
+  
+  
+  ## compareCols(pars0,labs)
+  pars <- mergeCheck(
+    pars0
+   ,
+    labs[,!(c("i","j","par.type"))]
+   ,by=intersect(intersect(colnames(pars0),colnames(labs)),cc(parameter)),
+    all.x=T,
+    ## common.cols="merge.by"
+    common.cols="drop.y"
+   ,as.fun="data.table"
+   ,quiet=TRUE
+  )
+  
+  ##### group parameters
 
-    pars[tolower(panel)%in%cc(rv,resvar),panel:="resvar"]
+  #### guideline todo: How to define sigmas?
+  
+  ### Guideline for panel column:
+  ## THETA: struct (default), cov, RV
+  ## OMEGA: IIV/BSV (default), IOV/BOV
+  ## OMEGA off diag: (handled automatically)
+  
+  ### trans:
+  ## THETA: none (default), log, logit, addErr/SD, propErr/CV
+  ## OMEGA: lognormal (default), normal
+  ## OMEGA: off diag: (handled automatically)
+  
+  if(!"panel"%in%colnames(pars)) pars[,panel:=NA_character_]
+  ## if(!"panel"%in%colnames(pars)) pars[,panel:=par.type]
+  pars[is.na(panel)&par.type=="THETA",panel:="FixedEff"]
+  ## pars[par.type=="THETA"&trans%in%cc(addErr,propErr),parGRP:="resVar"]
+  ## pars[par.type=="THETA"&symbol%in%cc(ADDP,ADDM,PROPP,PROPM),parGRP:="resVar"]
+  
+  pars[is.na(panel)&par.type=="OMEGA"&i==j,panel:="IIV"]
+  pars[par.type=="OMEGA"&panel=="BSV",panel:="IIV"]
+  pars[par.type=="OMEGA"&panel=="BOV",panel:="IOV"]
+  pars[is.na(panel)&par.type=="OMEGA"&i!=j,panel:="OMEGAcorr"]
 
-### TODO: do we want to generate a factor with the observed values, guessing an order?
-    ## pars[,panel:=factor(parGRP,levels=cc(theta,OMEGAdiag,OMEGAcorr,resVar))]
-    
-### This automates the labeling of the parameter blocks.
-    dt.panels.std <- fread(text="panel,panel.label
+  pars[is.na(panel)&par.type=="SIGMA"&i==j,panel:="resvar"]
+  pars[is.na(panel)&par.type=="SIGMA"&i!=j,panel:="SIGMAcorr"]
+
+  pars[tolower(panel)%in%cc(rv,resvar),panel:="resvar"]
+
+  ### TODO: do we want to generate a factor with the observed values, guessing an order?
+  ## pars[,panel:=factor(parGRP,levels=cc(theta,OMEGAdiag,OMEGAcorr,resVar))]
+  
+  ### This automates the labeling of the parameter blocks.
+  dt.panels.std <- fread(text="panel,panel.label
 FixedEff,Fixed Effects
 Struct,Structural Parameters
 Cov,Covariate Effects
@@ -264,95 +264,96 @@ OMEGAcorr,Inter-Individual Covariances
 IOV,Inter-Occasion Variances
 resvar,Residual Error")
 
-    if(missing(df.panels)) df.panels <- NULL
-    if(!is.null(df.panels)) df.panels <- as.data.table(df.panels)
+  if(missing(df.panels)) df.panels <- NULL
+  if(!is.null(df.panels)) df.panels <- as.data.table(df.panels)
 
-    df.panels <- rbind(df.panels,dt.panels.std)
-    ## this unique is case-sensitive so df.panels$panel will have to
-    ## match dt.panels.std$panel exactly to overwrite it.
-    df.panels <- unique(df.panels,by="panel")
+  df.panels <- rbind(df.panels,dt.panels.std)
+  ## this unique is case-sensitive so df.panels$panel will have to
+  ## match dt.panels.std$panel exactly to overwrite it.
+  df.panels <- unique(df.panels,by="panel")
 
-### align case of panel column with df.panels
-    if("panel"%in%colnames(pars)){
-        
-        col.pold <- tmpcol(pars,base="panelold")
-        col.pl <- tmpcol(pars,base="panellow")
-        pars[,(col.pl):=tolower(panel)]
-        setnames(pars,"panel",col.pold)
-        ## setnames(pars,"panel",col.pold)
-        pars <- mergeCheck(pars,df.panels[,.(panellow=tolower(panel),panel)],
-                           by.x=col.pl,by.y="panellow",all.x=TRUE,
-                           quiet=TRUE)
-        pars[,panel:=fcoalesce(panel,get(col.pold))]
-        pars[,(col.pold):=NULL]
-        pars[,(col.pl):=NULL]
-    }
+  ### align case of panel column with df.panels
+  if("panel"%in%colnames(pars)){
     
-    pars <- mergeCoal(pars,df.panels,by="panel",as.fun="data.table")
-### if not matched with label, just use panel code
-    pars[,panel.label:=fcoalesce(panel.label,panel)]
+    col.pold <- tmpcol(pars,base="panelold")
+    col.pl <- tmpcol(pars,base="panellow")
+    pars[,(col.pl):=tolower(panel)]
+    setnames(pars,"panel",col.pold)
+    ## setnames(pars,"panel",col.pold)
+    pars <- mergeCheck(pars,df.panels[,.(panellow=tolower(panel),panel)],
+                       by.x=col.pl,by.y="panellow",all.x=TRUE,
+                       quiet=TRUE)
+    pars[,panel:=fcoalesce(panel,get(col.pold))]
+    pars[,(col.pold):=NULL]
+    pars[,(col.pl):=NULL]
+  }
+  
+  pars <- mergeCoal(pars,df.panels,by="panel",as.fun="data.table")
+  ### if not matched with label, just use panel code
+  pars[,panel.label:=fcoalesce(panel.label,panel)]
 
-    
-### this puts non-specified panels last. Maybe panel levels with thetas only should come earlier
-    pars[,panel:=factor(panel,levels=c(df.panels[,panel],setdiff(panel,df.panels[,panel])))]
-    ## pars[,panel.label:=factor(panel.label,levels=df.panels[,panel])]
-    pars[,panel.label:=reorder(panel.label,as.numeric(panel))]
-    setorder(pars,panel)
+  
+  ### this puts non-specified panels last. Maybe panel levels with thetas only should come earlier
+  pars[,panel:=factor(panel,levels=c(df.panels[,panel],setdiff(panel,df.panels[,panel])))]
+  ## pars[,panel.label:=factor(panel.label,levels=df.panels[,panel])]
+  pars[,panel.label:=reorder(panel.label,as.numeric(panel))]
+  setorder(pars,panel)
 
-    setorder(pars,panel)
+  setorder(pars,panel)
 
-    if(!is.null(df.repair)){
-        pars <- mergeCoal(x=pars,y=df.repair,by=by.repair,as.fun="data.table")
+  if(!is.null(df.repair)){
+    pars <- mergeCoal(x=pars,y=df.repair,by=by.repair,as.fun="data.table")
+  }
+
+  
+  #### requires a covariance step
+  if("se"%in%colnames(pars)){
+    pars[,rse:=abs(se/est)]
+    pars[,CI.l:=est-1.96*se]
+    pars[,CI.u:=est+1.96*se]
+    pars[FIX==1,(cc(rse,CI.l,CI.u)):=NA]
+  }
+
+  ### bootstrap-based CI
+  if(!is.null(df.boot)){
+    setDT(df.boot)
+    setnames(df.boot,c("CI.l","CI.u"),c("CI.l.boot","CI.u.boot"))
+    pars <- mergeCheck(pars,df.boot,by="parameter",
+                       quiet=TRUE)
+  }
+
+
+  ## est.orig is the estimate on the scale used in Nonmem
+  pars[,est.orig:=est]
+  ## back transform parameters estimated on a transformed scale
+  ##pars[,.N,.(par.type,trans)]
+
+  
+  
+  ## correlation between omegas
+  if(nrow(pars[par.type=="OMEGA"])){
+    Sigma <- dt2mat(pars[par.type=="OMEGA"])
+    ## Sigma <- NMdata::dt2mat(pars[par.type=="OMEGA"])
+    ## Sigma[is.na(Sigma),Sigma:=0]
+    mat.cor <- suppressWarnings(cov2cor(Sigma))
+    dt.cor <- as.data.table(mat.cor)
+    dt.cor[,i:=.I]
+    dt.cor <- melt(dt.cor,id.vars="i",variable.name="j")
+    dt.cor[,j:=as.numeric(j)]
+    dt.cor <- dt.cor[j<=i]
+    ## pars <- mergeCheck(pars,dt.cor[,.(par.type="OMEGA",i,j,tab.corr=round(value))],by=cc(par.type,i,j),all.x=TRUE)
+
+    pars <- mergeCheck(pars,dt.cor[,.(par.type="OMEGA",i,j,corr=value)],by=cc(par.type,i,j),all.x=TRUE,quiet=T,as.fun="data.table")
+  } else {
+    if(!"corr"%in%colnames(pars)){
+      pars[,corr:=NA_real_]
     }
+  }
 
-    
-#### requires a covariance step
-    if("se"%in%colnames(pars)){
-        pars[,rse:=abs(se/est)]
-        pars[,CI.l:=est-1.96*se]
-        pars[,CI.u:=est+1.96*se]
-        pars[FIX==1,(cc(rse,CI.l,CI.u)):=NA]
-    }
-
-### bootstrap-based CI
-    if(!is.null(df.boot)){
-        setDT(df.boot)
-        setnames(df.boot,c("CI.l","CI.u"),c("CI.l.boot","CI.u.boot"))
-        pars <- mergeCheck(pars,df.boot,by="parameter",
-                           quiet=TRUE)
-    }
-
-
-    ## est.orig is the estimate on the scale used in Nonmem
-    pars[,est.orig:=est]
-    ## back transform parameters estimated on a transformed scale
-    ##pars[,.N,.(par.type,trans)]
-
-    
-    
-    ## correlation between omegas
-    if(nrow(pars[par.type=="OMEGA"])){
-        Sigma <- dt2mat(pars[par.type=="OMEGA"])
-        ## Sigma <- NMdata::dt2mat(pars[par.type=="OMEGA"])
-        ## Sigma[is.na(Sigma),Sigma:=0]
-        mat.cor <- suppressWarnings(cov2cor(Sigma))
-        dt.cor <- as.data.table(mat.cor)
-        dt.cor[,i:=.I]
-        dt.cor <- melt(dt.cor,id.vars="i",variable.name="j")
-        dt.cor[,j:=as.numeric(j)]
-        dt.cor <- dt.cor[j<=i]
-        ## pars <- mergeCheck(pars,dt.cor[,.(par.type="OMEGA",i,j,tab.corr=round(value))],by=cc(par.type,i,j),all.x=TRUE)
-
-        pars <- mergeCheck(pars,dt.cor[,.(par.type="OMEGA",i,j,corr=value)],by=cc(par.type,i,j),all.x=TRUE,quiet=T,as.fun="data.table")
-    } else {
-        if(!"corr"%in%colnames(pars)){
-            pars[,corr:=NA_real_]
-        }
-    }
-
-###### patching/standardizing trans
+  ###### patching/standardizing trans
+  if(FALSE) {
     if(!"trans"%in%colnames(pars)){
-        pars[,trans:=NA_character_]
+      pars[,trans:=NA_character_]
     }
     pars[par.type=="THETA"&is.na(trans),trans:="none"]
     pars[par.type=="THETA"&trans=="logTrans",trans:="log"]
@@ -360,78 +361,83 @@ resvar,Residual Error")
     pars[par.type=="THETA"&tolower(trans)=="CV",trans:="propErr"]
     pars[par.type=="OMEGA"&i==j&is.na(trans),trans:="lognormal"]
     pars[par.type=="OMEGA"&trans=="lognormalOm",trans:="lognormal"]
-#### trans done
-
-### unit
-    if(!"unit"%in%colnames(pars)){
-        pars[,unit:=""]
-    }
-    ## if unit is empty, use NA
-    pars[grepl("^ *-* *$",unit),unit:=NA]
-### 
-
-    
-### tab.lab is the formatted string (not latex) to show in a table
-    
-    if(!"label"%in%colnames(pars)){
-        pars[,label:=NA_character_]
-    }
-    pars[,tab.lab:=label]
-    
-    if("symbol"%in%colnames(pars)){
-        pars[,tab.lab:=fcoalesce(tab.lab,symbol)]
-    }
-    pars[is.na(tab.lab),tab.lab:=""]
-
-    
-    pars[par.type=="OMEGA"&trans=="normal",tab.lab:=paste(tab.lab,"(additive)")]
+  }
   
-    ## pars[par.type=="THETA"&panel!="cov"&!is.na(label)&!is.na(symbol),tab.lab:=paste(label,symbol,sep=", ")]
-    pars[par.type=="THETA"&!is.na(label)&!is.na(symbol),tab.lab:=paste(label,symbol,sep=", ")]
-    pars[!is.na(unit),tab.lab:=sprintf("%s (%s)",ifelse(is.na(tab.lab),NA_character_,tab.lab),unit)]
+## fills in the trans column with standard notation
+  pars <- transDefaultCoding(pars,col.trans="trans")
 
-### tab.lab done
+  #### trans done
 
-    
+  ### unit
+  if(!"unit"%in%colnames(pars)){
+    pars[,unit:=""]
+  }
+  ## if unit is empty, use NA
+  pars[grepl("^ *-* *$",unit),unit:=NA]
+  ### 
+
+  
+  ### tab.lab is the formatted string (not latex) to show in a table
+  
+  if(!"label"%in%colnames(pars)){
+    pars[,label:=NA_character_]
+  }
+  pars[,tab.lab:=label]
+  
+  if("symbol"%in%colnames(pars)){
+    pars[,tab.lab:=fcoalesce(tab.lab,symbol)]
+  }
+  pars[is.na(tab.lab),tab.lab:=""]
+
+  
+  pars[par.type=="OMEGA"&trans=="normal",tab.lab:=paste(tab.lab,"(additive)")]
+  
+  ## pars[par.type=="THETA"&panel!="cov"&!is.na(label)&!is.na(symbol),tab.lab:=paste(label,symbol,sep=", ")]
+  pars[par.type=="THETA"&!is.na(label)&!is.na(symbol),tab.lab:=paste(label,symbol,sep=", ")]
+  pars[!is.na(unit),tab.lab:=sprintf("%s (%s)",ifelse(is.na(tab.lab),NA_character_,tab.lab),unit)]
+
+  ### tab.lab done
+
+  
 
 
-### tab.lab done
+  ### tab.lab done
 
-####### Creating additional columns related to rse, correlation of omegas/sigmas
+  ####### Creating additional columns related to rse, correlation of omegas/sigmas
 
-    pars[panel=="OMEGAcorr",tab.corr:=percent(corr,accuracy=1)]
-    pars[panel=="SIGMAcorr",tab.corr:=percent(corr,accuracy=1)]
+  pars[panel=="OMEGAcorr",tab.corr:=percent(corr,accuracy=1)]
+  pars[panel=="SIGMAcorr",tab.corr:=percent(corr,accuracy=1)]
 
-    
-    ## Latex versions of columns for report tables
-    pars[,tab.lab.ltx:=latexify(tab.lab,doublebackslash = FALSE)]
-    pars[par.type=="THETA",parameter.ltx:=paste0("$\\theta_{",i,"}$")]
-    pars[par.type=="OMEGA",parameter.ltx:=paste0("$\\Omega_{",i,",",j,"}$")]
-    pars[par.type=="SIGMA",parameter.ltx:=paste0("$\\sigma_{",i,",",j,"}$")]
+  
+  ## Latex versions of columns for report tables
+  pars[,tab.lab.ltx:=latexify(tab.lab,doublebackslash = FALSE)]
+  pars[par.type=="THETA",parameter.ltx:=paste0("$\\theta_{",i,"}$")]
+  pars[par.type=="OMEGA",parameter.ltx:=paste0("$\\Omega_{",i,",",j,"}$")]
+  pars[par.type=="SIGMA",parameter.ltx:=paste0("$\\sigma_{",i,",",j,"}$")]
 
 
 
-##### labeling of transformed parameters is handled in print function
-### Include * at log-transformed variables
-    ## pars[par.type=="THETA"&trans%in%c("log"),parameter.ltx:=sub("\\$ *$","\\{\\}\\^\\*\\$",parameter.ltx)]
-### Include * at logit-transformed variables
-    ## pars[par.type=="THETA"&trans%in%c("logit"),parameter.ltx:=sub("\\$ *$","\\{\\}\\^\\{\\*\\*\\}\\$",parameter.ltx)]
+  ##### labeling of transformed parameters is handled in print function
+  ### Include * at log-transformed variables
+  ## pars[par.type=="THETA"&trans%in%c("log"),parameter.ltx:=sub("\\$ *$","\\{\\}\\^\\*\\$",parameter.ltx)]
+  ### Include * at logit-transformed variables
+  ## pars[par.type=="THETA"&trans%in%c("logit"),parameter.ltx:=sub("\\$ *$","\\{\\}\\^\\{\\*\\*\\}\\$",parameter.ltx)]
 
-    
-    if(!is.null(drop.symbol)){
-        if(!"symbol"%in%colnames(pars)){
-            warning("drop.symbol provied but column symbol is not found in table. drop.symbol not used.")
-            drop.symbol <- NULL
-        }
-        if(!is.null(drop.symbol)){
-            pars <- pars[!grepl(pattern=drop.symbol,symbol)]
-        }
+  
+  if(!is.null(drop.symbol)){
+    if(!"symbol"%in%colnames(pars)){
+      warning("drop.symbol provied but column symbol is not found in table. drop.symbol not used.")
+      drop.symbol <- NULL
     }
+    if(!is.null(drop.symbol)){
+      pars <- pars[!grepl(pattern=drop.symbol,symbol)]
+    }
+  }
 
-    
-    NMstamp(pars,script
-            =script$label,model=file.lst)
-    pars[]
+  
+  NMstamp(pars,script
+          =script$label,model=file.lst)
+  pars[]
 
 
 }
