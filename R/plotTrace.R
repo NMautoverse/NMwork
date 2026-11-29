@@ -17,14 +17,18 @@
 ##' @importFrom purrr map list_rbind
 ##' @export
 
-plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,...){
+plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,transform=FALSE,tableno="all",...){
 
   ## model <- modelPaths(file.mod)
   
   ## file.pars.rds <- sprintf("diagnostics/models/%s/partab_full_%s.rds",model$run,model$runno)
   ## pars <- readRDS(file.pars.rds)
 
-  iters <- NMreadExt(file=file.mod,return="iterations",as.fun="data.table",...)
+  ## If ext is not found next to .mod, this is automatically looking for it in subfolders
+  file.ext <- fnExtension(file.mod,".ext")
+  file.ext <- findExt(file.ext)
+
+  iters <- NMreadExt(file=file.ext,return="iterations",as.fun="data.table",tableno=tableno,...)
   
   if(FALSE) {
     
@@ -101,6 +105,17 @@ plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,...
   iters[,(col.label) := reorder2(get(col.label),match.order,i,j)]
   iters[,match.order:=NULL]
 
+  if(transform){
+    col.trans <- "trans"
+    iters <- mergeCheck(
+iters
+,
+pars[,c(label.by,col.trans),with=FALSE]
+,all.x=TRUE
+,by=label.by
+)
+    iters <- transApply(iters,col.trans=col.trans,cols="value")
+  }
   
   p1 <- ggplot(iters,
                aes(ITERPLOT,value,colour=type.iter))+
@@ -112,3 +127,30 @@ plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,...
   ##return(iters)
 }
 
+
+## if file.ext is found, return it. If not, look for file_XXXX/file.ext
+findExt <- function(path, prefix = NULL){
+  ## use the file if it exists
+  if(file.exists(path)) return(path)
+
+  dir.parent <- dirname(path)
+  fn <- basename(path)
+  if(is.null(prefix)) prefix <- fnExtension(fnAppend(fn, "dir"),"")
+
+  ## candidate directories: prefix followed by digits only
+  dirs <- list.files(dir.parent,
+                     pattern = paste0("^", prefix, "[0-9]+$"),
+                     full.names = TRUE)
+  dirs <- dirs[dir.exists(dirs)]
+  if(!length(dirs)) return(NULL)
+
+  ## pick the directory with the highest number (numeric, not alphabetical)
+  nums <- as.numeric(sub(paste0("^", prefix), "", basename(dirs)))
+  dir.max <- dirs[which.max(nums)]
+
+  ## look for the file in that directory only
+  path.new <- file.path(dir.max, fn)
+  if(file.exists(path.new)) return(path.new)
+  ## nothing found
+  return(NULL)
+}
