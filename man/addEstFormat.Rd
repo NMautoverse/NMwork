@@ -18,3 +18,4 @@ createParameterTable).}
 An internal function to add character label columns depending on parameter
 type and transformation.
 }
+\keyword{internal}

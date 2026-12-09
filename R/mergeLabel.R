@@ -13,12 +13,19 @@
 mergeLabel <- function(pars,tab.label=NULL,by="parameter",col.label="label",suffix=NULL){
 
 
-  if(is.null(col.label)) {
-    col.lab.options <- c("label","symbol")
-    col.label <- col.lab.options[col.lab.options%in%colnames(tab.label)][1]
+
+  if(is.null(col.label)){
+    if(!is.null(tab.label)) {
+      col.lab.options <- c("label","symbol")
+      col.label <- col.lab.options[col.lab.options%in%colnames(tab.label)][1]
+    } else {
+      col.label <- "par.name"
+    }
   }
-  ## name of column to hold final label
   col.newlabel <- "label"
+
+  ## name of column to hold final label
+ 
   
 
   if(!is.null(tab.label)){

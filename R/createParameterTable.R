@@ -393,7 +393,9 @@ resvar,Residual Error")
   pars[par.type=="OMEGA"&trans=="normal",tab.lab:=paste(tab.lab,"(additive)")]
   
   ## pars[par.type=="THETA"&panel!="cov"&!is.na(label)&!is.na(symbol),tab.lab:=paste(label,symbol,sep=", ")]
-  pars[par.type=="THETA"&!is.na(label)&!is.na(symbol),tab.lab:=paste(label,symbol,sep=", ")]
+  if(all(c("label","symbol")%in%colnames(pars))){
+    pars[par.type=="THETA"&!is.na(label)&!is.na(symbol),tab.lab:=paste(label,symbol,sep=", ")]
+  }
   pars[!is.na(unit),tab.lab:=sprintf("%s (%s)",ifelse(is.na(tab.lab),NA_character_,tab.lab),unit)]
 
   ### tab.lab done

@@ -4,7 +4,16 @@
 \alias{plotTrace}
 \title{Plot parameter estimation iterations}
 \usage{
-plotTrace(file.mod, pars = NULL, label.by = "parameter", col.label = NULL, ...)
+plotTrace(
+  file.mod,
+  pars = NULL,
+  label.by = "parameter",
+  col.label = NULL,
+  transform = FALSE,
+  tableno = "all",
+  return = "plot",
+  ...
+)
 }
 \arguments{
 \item{file.mod}{NONMEM model file, must be completed run}
@@ -14,6 +23,8 @@ plotTrace(file.mod, pars = NULL, label.by = "parameter", col.label = NULL, ...)
 \item{label.by}{a column in the parameter table which will be used for merging the parameter table and the parameter labels in the .ext file, as read by `NMdata::NMreadExt()`. usually this column is 'parameter' and has values such as 'THETA1', 'THETA2', .... , 'OMEGA(1,1)', 'OMEGA(2,2)', ... 'SIGMA(1,1)',  etc.}
 
 \item{col.label}{the column in the parameter table which we will use for labeling the plot panels.}
+
+\item{return}{return "plot" (default) or "data" (formatted iterations in data.frame)}
 
 \item{...}{Passed to `NMdata::NMreadExt()`.}
 }

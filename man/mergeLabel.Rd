@@ -8,7 +8,7 @@ mergeLabel(
   pars,
   tab.label = NULL,
   by = "parameter",
-  col.label = "parameter",
+  col.label = "label",
   suffix = NULL
 )
 }

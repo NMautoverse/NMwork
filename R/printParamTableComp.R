@@ -3,7 +3,8 @@
 ##' @param label.pmtables A latex label is needed. Like label.pmtables="tab:myfirsttable".
 ##' requires the pmtables package to be installed.
 ##' @import data.table
-##' @import pmtables
+##' @importFrom tidyr pivot_wider
+##' @export
 
 printParamTableComp = function(pars,label.pmtables) {
 
