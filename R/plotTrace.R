@@ -8,6 +8,7 @@
 ##' @param pars a parameter table to map NONMEM parameters to their labels
 ##' @param label.by a column in the parameter table which will be used for merging the parameter table and the parameter labels in the .ext file, as read by `NMdata::NMreadExt()`. usually this column is 'parameter' and has values such as 'THETA1', 'THETA2', .... , 'OMEGA(1,1)', 'OMEGA(2,2)', ... 'SIGMA(1,1)',  etc.
 ##' @param col.label the column in the parameter table which we will use for labeling the plot panels.
+##' @param return return "plot" (default) or "data" (formatted iterations in data.frame)
 ##' @param ... Passed to `NMdata::NMreadExt()`. 
 ##' @import data.table
 ##' @import ggplot2
@@ -17,8 +18,8 @@
 ##' @importFrom purrr map list_rbind
 ##' @export
 
-plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,transform=FALSE,tableno="all",...){
-
+plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,transform=FALSE,tableno="all",return="plot",...){
+  
   ## model <- modelPaths(file.mod)
   
   ## file.pars.rds <- sprintf("diagnostics/models/%s/partab_full_%s.rds",model$run,model$runno)
@@ -85,9 +86,10 @@ plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,tra
   
   
   iters <- mergeLabel(iters,tab.label=pars,by=label.by,col.label=col.label)
-  ## iters <- mergeLabel(iters,tab.label=pars,by=label.by,col.label="par.name")
+  if(is.null(col.label)) col.label="label"
+## iters <- mergeLabel(iters,tab.label=pars,by=label.by,col.label="par.name")
 
-  
+
   if("FIX" %in% colnames(iters)) {
     iters <- iters[is.na(FIX)|FIX!=1]
   } else {
@@ -108,12 +110,12 @@ plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,tra
   if(transform){
     col.trans <- "trans"
     iters <- mergeCheck(
-iters
-,
-pars[,c(label.by,col.trans),with=FALSE]
-,all.x=TRUE
-,by=label.by
-)
+      iters
+     ,
+      pars[,c(label.by,col.trans),with=FALSE]
+     ,all.x=TRUE
+     ,by=label.by
+    )
     iters <- transApply(iters,col.trans=col.trans,cols="value")
   }
   
@@ -123,7 +125,9 @@ pars[,c(label.by,col.trans),with=FALSE]
     facet_wrap(col.label, scales="free")+
     labs(x="Iteration",y="",colour="")
 
-  return(list(data=iters,plot=p1))
+  switch(return,
+         data=iters,
+         plot=p1)
   ##return(iters)
 }
 
