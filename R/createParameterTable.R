@@ -237,7 +237,13 @@ createParameterTable <- function(file.lst,args.ParsText=NULL,df.repair=NULL,by.r
   
   if(!"panel"%in%colnames(pars)) pars[,panel:=NA_character_]
   ## if(!"panel"%in%colnames(pars)) pars[,panel:=par.type]
-  pars[is.na(panel)&par.type=="THETA",panel:="FixedEff"]
+  ## If some thetas have panels assigned, the remaining ones are
+  ## "Other Fixed Effects". If none are assigned, all are "Fixed Effects".
+  if(pars[par.type=="THETA" & !is.na(panel) & panel!="",.N]>0){
+    pars[par.type=="THETA" & (is.na(panel)|panel==""),panel:="OtherFixedEff"]
+  } else {
+    pars[par.type=="THETA",panel:="FixedEff"]
+  }
   ## pars[par.type=="THETA"&trans%in%cc(addErr,propErr),parGRP:="resVar"]
   ## pars[par.type=="THETA"&symbol%in%cc(ADDP,ADDM,PROPP,PROPM),parGRP:="resVar"]
   
@@ -256,9 +262,11 @@ createParameterTable <- function(file.lst,args.ParsText=NULL,df.repair=NULL,by.r
   
   ### This automates the labeling of the parameter blocks.
   dt.panels.std <- fread(text="panel,panel.label
-FixedEff,Fixed Effects
+abs,Absorption
 Struct,Structural Parameters
+FixedEff,Fixed Effects
 Cov,Covariate Effects
+OtherFixedEff,Other Fixed Effects
 IIV,Inter-Individual Variances
 OMEGAcorr,Inter-Individual Covariances
 IOV,Inter-Occasion Variances

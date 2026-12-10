@@ -63,3 +63,4 @@ URL: https://nmautoverse.github.io/NMwork/
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.1
+RoxygenNote: 7.3.2
