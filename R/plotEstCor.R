@@ -145,20 +145,34 @@ plotEstCor <- function(file.lst,pars=NULL,label.by="parameter",col.label=NULL){
 
     ## levels(dt.cor$symbol.j) <- rev(levels(dt.cor$symbol.j))
     # dt.cor[,label.j:=factor(label.j,levels=rev(levels(dt.cor$label.j)))]
-    dt.cor[,label.i := factor(label.i, levels = pars[[col.label]])]
-    dt.cor[,label.j := factor(label.j, levels = pars[[col.label]])]
+    ## Axis order follows Nonmem parameter numbering: THETA, OMEGA,
+    ## SIGMA, then by i and j within each type.
+    dt.axis <- unique(rbind(
+        dt.cor[,.(lab=as.character(label.i),par.type=par.type.i,ii=i.i,jj=j.i)],
+        dt.cor[,.(lab=as.character(label.j),par.type=par.type.j,ii=i.j,jj=j.j)]
+    ))
+    dt.axis[,type.num:=match(par.type,c("THETA","OMEGA","SIGMA"))]
+    setorder(dt.axis,type.num,ii,jj)
+    levs.axis <- unique(dt.axis[,lab])
+    dt.cor[,label.i := factor(as.character(label.i), levels = levs.axis)]
+    dt.cor[,label.j := factor(as.character(label.j), levels = levs.axis)]
+
+    ## Ensure every tile is in the lower triangle: the parameter
+    ## earlier in the axis order goes on x, the later one on y. With
+    ## the y axis reversed (first parameter on top), that is below
+    ## the diagonal.
+    dt.cor[,swap.ij:=!is.na(label.i) & !is.na(label.j) &
+               as.integer(label.i) > as.integer(label.j)]
+    dt.cor[swap.ij==TRUE,`:=`(label.i=label.j,label.j=label.i)]
+    dt.cor[,swap.ij:=NULL]
     
     p.corr <- ggplot(dt.cor,aes(label.i,label.j,fill=value.bin))+
         geom_tile()+
+        scale_y_discrete(limits=rev)+
         coord_fixed()+
-        labs(x="",y="",fill="Correlation")
-
-    loadres <- requireNamespace("ggpubr",quietly=TRUE)
-    if(loadres) {
-        p.corr <- p.corr+rotate_x_text()
-    } else {
-        message("Install ggpubr to include rotation of x axis tick labels.")
-    }
+        labs(x="",y="",fill="Correlation")+
+        ## rotate x tick labels (same as ggpubr::rotate_x_text() defaults)
+        theme(axis.text.x=element_text(angle=90,hjust=1,vjust=0.5))
 ### todo table with all correlations > 0.8 ordered by correlation
 
     dt.cor[,value.abs:=abs(value)]

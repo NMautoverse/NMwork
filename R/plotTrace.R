@@ -83,8 +83,7 @@ plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,tra
   ##     ## not exactly sure about this step
   ##     iters.plot <- iters[!is.na(symbol)&table.step=="SAEM"]
   ## }
-  
-  
+    
   iters <- mergeLabel(iters,tab.label=pars,by=label.by,col.label=col.label)
   if(is.null(col.label)) col.label="label"
 ## iters <- mergeLabel(iters,tab.label=pars,by=label.by,col.label="par.name")
