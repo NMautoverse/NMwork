@@ -124,8 +124,8 @@ intervals. SE and RSE are calculated before the backtransformation and
 must be interpreted on the scale of the estimated THETA, not the scale
 of the transformed parameter (e.g. Clerance when CL=EXP(THETA+...).
 
-On OMEGA's, the lognormal distribut is for CL=EXP(THETA +ETA) , normal
-is for additive effects: PAR=EXP(THETA) + ETA.
+On OMEGA's, the lognormal distribut is for CL=EXP(THETA +ETA). Normal is
+for additive effects: PAR=EXP(THETA) + ETA.
 
 Formatting of CV for OMEGAs trans="normal" or "none": CV=se/est
 trans="lognormal" : CV=sqrt(exp(OMEGA\[i,i\])-1)

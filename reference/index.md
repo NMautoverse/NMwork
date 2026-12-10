@@ -40,8 +40,6 @@
   NMwork:::EtaPairsScatMat() (and NMwork::EtaPairsLowerTriangle), to
   plot a full eta pairs matrix plot. Taken with minimal modifications
   from GGally::ggscatmat().
-- [`addEstFormat()`](https://nmautoverse.github.io/NMwork/reference/addEstFormat.md)
-  : Add formatted columns to a paremeter table
 - [`createParameterTable()`](https://nmautoverse.github.io/NMwork/reference/createParameterTable.md)
   : Create parameter table data.frame using \`NMreadExt()\` and
   \`NMreadParsText()\`
@@ -84,5 +82,7 @@
   file
 - [`scriptPaths()`](https://nmautoverse.github.io/NMwork/reference/scriptPaths.md)
   : Create list of script paths and other info related to a script
+- [`transDefaultCoding()`](https://nmautoverse.github.io/NMwork/reference/transDefaultCoding.md)
+  : applies default coding of the trans column
 - [`wrapTextToLength()`](https://nmautoverse.github.io/NMwork/reference/wrapTextToLength.md)
   : Does a script fit on a single page?

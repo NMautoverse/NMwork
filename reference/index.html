@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">NMwork</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.912</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.915</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,6 +20,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ParameterTables.html">NMwork - Create Nonmem Parameter Tables</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/nmautoverse/NMwork/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -85,13 +86,6 @@
 
         </dt>
         <dd>Plots Eta pairs scatterplot matrix with lower triangle being a scatterplot, diagonal being a density plot, and upper triangle being text of the correlation and p-value. This function takes (1) the time-constant etas dataset, and (2) the output of NMwork:::EtaPairsUpperTriangle(), (3) the output of NMwork:::EtaPairsScatMat() (and NMwork::EtaPairsLowerTriangle), to plot a full eta pairs matrix plot. Taken with minimal modifications from GGally::ggscatmat().</dd>
-
-        <dt>
-
-          <code><a href="addEstFormat.html">addEstFormat()</a></code>
-
-        </dt>
-        <dd>Add formatted columns to a paremeter table</dd>
 
         <dt>
 
@@ -211,6 +205,13 @@
 
         </dt>
         <dd>Create list of script paths and other info related to a script</dd>
+
+        <dt>
+
+          <code><a href="transDefaultCoding.html">transDefaultCoding()</a></code>
+
+        </dt>
+        <dd>applies default coding of the trans column</dd>
 
         <dt>
 

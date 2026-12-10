@@ -226,9 +226,8 @@ uses
 to do this. The basic idea is that non-`NA` values in `df.repair` are
 inserted into (overwriting) the parameter table by matching the columns
 provided in `by.repair`. `by.repair` is like `by` in merges, but
-[`mergeCoal()`](https://nmautoverse.github.io/NMwork/reference/mergeCoal.md)
-prioritizes `df.repair` over the parameter annotations in the control
-stream.
+`mergeCoal()` prioritizes `df.repair` over the parameter annotations in
+the control stream.
 
 ``` r
 
@@ -258,7 +257,7 @@ the user may have.
 
 dt.labs <- NMreadParsText(file.mod)
 df.repair <- data.frame(symbol="WEIGHTCL",label="Bodyweight effect on clearance")
-dt.labs <- NMwork:::mergeCoal(dt.labs,df.repair,by="symbol",as.fun="data.table")
+dt.labs <- mergeCoal(dt.labs,df.repair,by="symbol",as.fun="data.table")
 dt.labs[par.type=="OMEGA",label:=paste("IIV:",label)]
 createParameterTable(file.mod,df.labs=dt.labs) |>
     printParameterTable(format="html")

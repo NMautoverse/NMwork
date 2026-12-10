@@ -5,7 +5,16 @@ Plot parameter estimation iterations
 ## Usage
 
 ``` r
-plotTrace(file.mod, pars = NULL, label.by = "parameter", col.label = NULL, ...)
+plotTrace(
+  file.mod,
+  pars = NULL,
+  label.by = "parameter",
+  col.label = NULL,
+  transform = FALSE,
+  tableno = "all",
+  return = "plot",
+  ...
+)
 ```
 
 ## Arguments
@@ -30,6 +39,10 @@ plotTrace(file.mod, pars = NULL, label.by = "parameter", col.label = NULL, ...)
 
   the column in the parameter table which we will use for labeling the
   plot panels.
+
+- return:
+
+  return "plot" (default) or "data" (formatted iterations in data.frame)
 
 - ...:
 

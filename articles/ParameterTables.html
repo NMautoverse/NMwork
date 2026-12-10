@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">NMwork</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.912</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.915</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,6 +35,7 @@
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -56,7 +57,7 @@
                         <h4 data-toc-skip class="author">Philip
 Delff</h4>
                         
-            <h4 data-toc-skip class="date">November 26, 2026</h4>
+            <h4 data-toc-skip class="date">December 10, 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/nmautoverse/NMwork/blob/main/vignettes/ParameterTables.Rmd" class="external-link"><code>vignettes/ParameterTables.Rmd</code></a></small>
       <div class="d-none name"><code>ParameterTables.Rmd</code></div>
@@ -389,7 +390,7 @@ OMEGA(2,2)
 V2
 </td>
 <td style="text-align:center;width: 12em; ">
-0.178 [44%] (17.8%)
+NA
 </td>
 <td style="text-align:center;">
 [0.12, 0.24]
@@ -403,7 +404,7 @@ OMEGA(3,3)
 CL
 </td>
 <td style="text-align:center;width: 12em; ">
-0.24 [52%] (18.5%)
+NA
 </td>
 <td style="text-align:center;">
 [0.15, 0.33]
@@ -986,7 +987,7 @@ information. <code><a href="../reference/createParameterTable.html">createParame
 non-<code>NA</code> values in <code>df.repair</code> are inserted into
 (overwriting) the parameter table by matching the columns provided in
 <code>by.repair</code>. <code>by.repair</code> is like <code>by</code>
-in merges, but <code><a href="../reference/mergeCoal.html">mergeCoal()</a></code> prioritizes
+in merges, but <code>mergeCoal()</code> prioritizes
 <code>df.repair</code> over the parameter annotations in the control
 stream.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -1014,7 +1015,7 @@ techniques the user may have.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dt.labs</span> <span class="op">&lt;-</span> <span class="fu">NMreadParsText</span><span class="op">(</span><span class="va">file.mod</span><span class="op">)</span></span>
 <span><span class="va">df.repair</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>symbol<span class="op">=</span><span class="st">"WEIGHTCL"</span>,label<span class="op">=</span><span class="st">"Bodyweight effect on clearance"</span><span class="op">)</span></span>
-<span><span class="va">dt.labs</span> <span class="op">&lt;-</span> <span class="fu">NMwork</span><span class="fu">:::</span><span class="fu"><a href="../reference/mergeCoal.html">mergeCoal</a></span><span class="op">(</span><span class="va">dt.labs</span>,<span class="va">df.repair</span>,by<span class="op">=</span><span class="st">"symbol"</span>,as.fun<span class="op">=</span><span class="st">"data.table"</span><span class="op">)</span></span>
+<span><span class="va">dt.labs</span> <span class="op">&lt;-</span> <span class="fu">mergeCoal</span><span class="op">(</span><span class="va">dt.labs</span>,<span class="va">df.repair</span>,by<span class="op">=</span><span class="st">"symbol"</span>,as.fun<span class="op">=</span><span class="st">"data.table"</span><span class="op">)</span></span>
 <span><span class="va">dt.labs</span><span class="op">[</span><span class="va">par.type</span><span class="op">==</span><span class="st">"OMEGA"</span>,<span class="va">label</span><span class="op">:=</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"IIV:"</span>,<span class="va">label</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/createParameterTable.html">createParameterTable</a></span><span class="op">(</span><span class="va">file.mod</span>,df.labs<span class="op">=</span><span class="va">dt.labs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/printParameterTable.html">printParameterTable</a></span><span class="op">(</span>format<span class="op">=</span><span class="st">"html"</span><span class="op">)</span></span></code></pre></div>
@@ -1179,7 +1180,7 @@ OMEGA(2,2)
 IIV: NA
 </td>
 <td style="text-align:center;width: 12em; ">
-0.178 [44%] (17.8%)
+NA
 </td>
 <td style="text-align:center;">
 [0.12, 0.24]
@@ -1193,7 +1194,7 @@ OMEGA(3,3)
 IIV: NA
 </td>
 <td style="text-align:center;width: 12em; ">
-0.24 [52%] (18.5%)
+NA
 </td>
 <td style="text-align:center;">
 [0.15, 0.33]
@@ -2431,7 +2432,7 @@ OMEGA(2,2)
 V2
 </td>
 <td style="text-align:center;width: 12em; ">
-0.178 [44%] (17.8%)
+NA
 </td>
 <td style="text-align:center;">
 [0.12, 0.24]
@@ -2445,7 +2446,7 @@ OMEGA(3,3)
 CL
 </td>
 <td style="text-align:center;width: 12em; ">
-0.24 [52%] (18.5%)
+NA
 </td>
 <td style="text-align:center;">
 [0.15, 0.33]

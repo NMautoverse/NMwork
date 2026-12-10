@@ -5,6 +5,7 @@
 <url><loc>https://nmautoverse.github.io/NMwork/articles/index.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/authors.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/index.html</loc></url>
+<url><loc>https://nmautoverse.github.io/NMwork/news/index.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/EtaPairsLowerTriangle.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/EtaPairsScatMat.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/EtaPairsUpperTriangle.html</loc></url>
@@ -15,12 +16,10 @@
 <url><loc>https://nmautoverse.github.io/NMwork/reference/PlotEtaPairs.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/addEstFormat.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/createParameterTable.html</loc></url>
-<url><loc>https://nmautoverse.github.io/NMwork/reference/dcastSe.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/findModels.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/formatParameterTable.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/getSource.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/index.html</loc></url>
-<url><loc>https://nmautoverse.github.io/NMwork/reference/mergeCoal.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/mergeLabel.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/modelPaths.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/newModel.html</loc></url>
@@ -35,6 +34,7 @@
 <url><loc>https://nmautoverse.github.io/NMwork/reference/printParameterTable.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/read_cor_mat.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/scriptPaths.html</loc></url>
+<url><loc>https://nmautoverse.github.io/NMwork/reference/transDefaultCoding.html</loc></url>
 <url><loc>https://nmautoverse.github.io/NMwork/reference/wrapTextToLength.html</loc></url>
 </urlset>
 
