@@ -226,7 +226,7 @@ createParameterTable <- function(file.lst,args.ParsText=NULL,df.repair=NULL,by.r
   #### guideline todo: How to define sigmas?
   
   ### Guideline for panel column:
-  ## THETA: struct (default), cov, RV
+  ## THETA: struct (default), cov, RV, abs
   ## OMEGA: IIV/BSV (default), IOV/BOV
   ## OMEGA off diag: (handled automatically)
   

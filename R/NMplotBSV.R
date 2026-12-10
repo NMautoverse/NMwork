@@ -244,8 +244,8 @@ NMplotBSV <- function(data,regex.eta,names.eta=NULL,parameters=NULL,col.id="ID",
     
     gh2 <- ggplot(data = dat,aes(x = value)) +
         geom_vline(xintercept=0,colour="grey",linetype="dashed")+
-        geom_histogram(aes(y = ..density..)) + 
-        geom_line(data = normaldens, aes(x = predicted, y = density), colour = "red",size=1)+
+        geom_histogram(aes(y = after_stat(density))) + 
+        geom_line(data = normaldens, aes(x = predicted, y = density), colour = "red",linewidth=1)+
         facet_wrap(~param,scales="free")+
         labs(title=title)
 
@@ -256,7 +256,7 @@ NMplotBSV <- function(data,regex.eta,names.eta=NULL,parameters=NULL,col.id="ID",
     plot.qq <- ggplot(dat,aes(sample=value))+
         geom_hline(yintercept=0,colour="grey",linetype="dashed")+
         geom_vline(xintercept=0,colour="grey",linetype="dashed")+
-        geom_qq_line(colour=2,size=1.5)+
+        geom_qq_line(colour=2,linewidth=1.5)+
         geom_qq()+
         ## the theroretical identity line
         geom_abline(slope=1,intercept=0,linetype=2)+
