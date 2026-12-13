@@ -8,115 +8,58 @@
 ##' @param pars a parameter table to map NONMEM parameters to their labels
 ##' @param label.by a column in the parameter table which will be used for merging the parameter table and the parameter labels in the .ext file, as read by `NMdata::NMreadExt()`. usually this column is 'parameter' and has values such as 'THETA1', 'THETA2', .... , 'OMEGA(1,1)', 'OMEGA(2,2)', ... 'SIGMA(1,1)',  etc.
 ##' @param col.label the column in the parameter table which we will use for labeling the plot panels.
+##' @param transform If `TRUE`, apply the transformations in the
+##'     `trans` column to the values before plotting. The `trans`
+##'     column is taken from `pars` if available, otherwise from
+##'     `data`.
+##' @param tableno Passed to `NMdata::NMreadExt()`.
+##' @param data Optional result of `readTrace()`. If provided,
+##'     `file.mod`, `tableno` and `...` are not used, and `pars` is
+##'     only used for `transform`.
 ##' @param return return "plot" (default) or "data" (formatted iterations in data.frame)
 ##' @param ... Passed to `NMdata::NMreadExt()`. 
+##' @seealso readTrace
 ##' @import data.table
 ##' @import ggplot2
-##' @importFrom NMdata NMreadExt
-##' @importFrom dplyr slice_head inner_join anti_join arrange pull lead
-##' @importFrom tibble tibble
-##' @importFrom purrr map list_rbind
+##' @importFrom NMdata mergeCheck
 ##' @export
 
-plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,transform=FALSE,tableno="all",return="plot",...){
-  
-  ## model <- modelPaths(file.mod)
-  
-  ## file.pars.rds <- sprintf("diagnostics/models/%s/partab_full_%s.rds",model$run,model$runno)
-  ## pars <- readRDS(file.pars.rds)
+plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,transform=FALSE,tableno="all",data=NULL,return="plot",...){
 
-  ## If ext is not found next to .mod, this is automatically looking for it in subfolders
-  file.ext <- fnExtension(file.mod,".ext")
-  file.ext <- findExt(file.ext)
-
-  iters <- NMreadExt(file=file.ext,return="iterations",as.fun="data.table",tableno=tableno,...)
-  
-  if(FALSE) {
-    
-    ## ISAMPLE for NONMEM/SAEM setting options. 
-    #TODO: this will fail if ISAMPLE preprocessing + burn-in iterations goes below 200 
-    #TODO: a better way would be to check if the negative iterations re-start: iters[,ISAMPLE:=ifelse(any(lead(ITERATION)<ITERATION), 1, 0)
-
-    iters[, REC := .I]
-
-    # check for isample activity: a negative ITERATION followed by a lower one
-    ## marks the end of an ISAMPLE block
-    isample.end <- iters[shift(ITERATION, type = "lead") < ITERATION & ITERATION < 0,
-                         .(parameter, iend = REC)]
-
-    if (nrow(isample.end) > 0) {
-      ## first row per parameter
-      isample.start <- iters[, .(istart = REC[1]), by = parameter]
-      isample.remove <- isample.start[isample.end, on = "parameter", nomatch = NULL]
-      ## expand each start/end pair into the full range of rows
-      isample.remove.reduce <- isample.remove[, .(REC = istart:iend),
-                                              by = .(parameter, istart, iend)]
-      ## remove ISAMPLE iteration rows from iters
-      iters <- iters[!isample.remove.reduce, on = c("parameter", "REC")]
-    }
-  }
-
-  
-  ## ISAMPLE (NONMEM/SAEM): negative iterations restarting (next value lower)
-  ## marks the end of an ISAMPLE pre-processing block. Drop all rows up to and
-  ## including the last such restart within each parameter. No threshold on
-  ## the number of iterations is needed.
-  iters[, isample.end := ITERATION < 0 & shift(ITERATION, type = "lead") < ITERATION, by = label.by]
-  iters[is.na(isample.end), isample.end := FALSE]
-  iters <- iters[iters[, rev(cumsum(rev(isample.end))) == 0, by = label.by]$V1]
-  iters[, isample.end := NULL]
-
-
-  # iters <- iters[ITERATION<(-200)|ITERATION>0]
-  iters[,ITERPLOT:=ITERATION]
-  iters[ITERATION<0,ITERPLOT:=ITERATION-max(ITERATION)-1]
-  iters[ITERATION<0,type.iter:="Burn-in"]
-  iters[ITERATION>=0,type.iter:="SAEM"]
-
-
-  ## if(is.null(pars)){
-  ##     iters.plot <- iters
-  ##     iters.plot[,symbol2:=parameter]
-  ## } else {
-  ##     iters <- mergeCheck(iters,pars[,.(parameter,symbol)],by="parameter",all.x=T,quiet=T)
-  ##     iters[,symbol2:=paste(par.name,symbol)]
-  ##     ## not exactly sure about this step
-  ##     iters.plot <- iters[!is.na(symbol)&table.step=="SAEM"]
-  ## }
-    
-  iters <- mergeLabel(iters,tab.label=pars,by=label.by,col.label=col.label)
-  if(is.null(col.label)) col.label="label"
-## iters <- mergeLabel(iters,tab.label=pars,by=label.by,col.label="par.name")
-
-
-  if("FIX" %in% colnames(iters)) {
-    iters <- iters[is.na(FIX)|FIX!=1]
+  if(is.null(data)){
+    if(missing(file.mod)) stop("Provide either `file.mod` or `data` (from `readTrace()`).")
+    iters <- readTrace(file.mod=file.mod,pars=pars,label.by=label.by,
+                       col.label=col.label,tableno=tableno,...)
   } else {
-    ## selecting parameters with more than one value - i.e. not fixed
-    iters <- merge(iters[,uniqueN(value),by=parameter][V1>1,.(parameter)],iters,all.x=T)
+    if(is.null(col.label)) col.label <- attr(data,"col.label")
+    ## copy so transforming does not modify the user's object
+    iters <- copy(as.data.table(data))
   }
-  
-  
-  #order by par.type
-  ## iters[, par.type := factor(par.type, levels = c("THETA", "OMEGA", "SIGMA"))]
-  ## iters[, label := factor(label, levels = arrange(iters,par.type,i) %>% pull(label) %>% unique())]
-  ##   pars[,label := reorder2(get(col.label),match.order,i,j)]
-
-  iters[, match.order := match(par.type, c("THETA", "OMEGA", "SIGMA", "OBJ"))]
-  iters[,(col.label) := reorder2(get(col.label),match.order,i,j)]
-  iters[,match.order:=NULL]
+  if(is.null(col.label)) col.label <- attr(iters,"col.label")
+  if(is.null(col.label)) col.label <- "label"
+  if(!col.label%in%colnames(iters)) stop(sprintf("Label column `%s` not found in data.",col.label))
 
   if(transform){
     col.trans <- "trans"
-    iters <- mergeCheck(
-      iters
-     ,
-      pars[,c(label.by,col.trans),with=FALSE]
-     ,all.x=TRUE
-     ,by=label.by
-    )
+    ## pars takes precedence over a trans column already in data
+    if(!is.null(pars) && col.trans%in%colnames(pars)){
+      if(col.trans%in%colnames(iters)) iters[,(col.trans):=NULL]
+      iters <- mergeCheck(
+        iters
+       ,
+        as.data.table(pars)[,c(label.by,col.trans),with=FALSE]
+       ,all.x=TRUE
+       ,by=label.by
+       ,quiet=TRUE
+      )
+    }
+    if(!col.trans%in%colnames(iters)){
+      stop("`transform=TRUE` requires a `trans` column in `pars` or in `data`.")
+    }
     iters <- transApply(iters,col.trans=col.trans,cols="value")
   }
+
+  if(return=="data") return(iters)
   
   p1 <- ggplot(iters,
                aes(ITERPLOT,value,colour=type.iter))+
@@ -124,10 +67,7 @@ plotTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,tra
     facet_wrap(col.label, scales="free")+
     labs(x="Iteration",y="",colour="")
 
-  switch(return,
-         data=iters,
-         plot=p1)
-  ##return(iters)
+  p1
 }
 
 

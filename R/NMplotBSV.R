@@ -35,7 +35,7 @@
 ##' @family Plotting
 ##' @export
 
-NMplotBSV <- function(data,regex.eta,names.eta=NULL,parameters=NULL,col.id="ID",covs.num,covs.char,save=FALSE,show=TRUE,return.data=FALSE,title=NULL,file.mod,structure="flat",use.phi,auto.map,keep.zeros=FALSE,keep.zeros.pairs=FALSE,...){
+NMplotBSV <- function(data,file.mod,regex.eta,names.eta=NULL,parameters=NULL,col.id="ID",covs.num,covs.char,save=FALSE,show=TRUE,return.data=FALSE,title=NULL,structure="flat",use.phi,auto.map,keep.zeros=FALSE,keep.zeros.pairs=FALSE,...){
 
     
 #### Section start: dummy variables, only not to get NOTE's in pacakge checks ####
@@ -64,6 +64,14 @@ NMplotBSV <- function(data,regex.eta,names.eta=NULL,parameters=NULL,col.id="ID",
             stop("If names.eta is provided, it must be a data.frame including columns called `i` and `label`.")
         }
     }
+  if(missing(data)) data <- NULL
+
+  if(is.null(data)&&is.null(file.mod)) stop("Provide at least one of data and file.mod")
+  if(is.null(data)) {
+    data <- NMscanData(file.mod,as.fun="data.table")
+  } else {
+    data <- copy(as.data.table(data))
+  }
 
 ### will be used in ggpairs
     points.and.smooth <- function(data, mapping, method="lm", ...){
@@ -78,8 +86,6 @@ NMplotBSV <- function(data,regex.eta,names.eta=NULL,parameters=NULL,col.id="ID",
         p
     }
 
-    
-    data <- copy(as.data.table(data))
     setnames(data,col.id,"ID")
     col.id <- "ID"
     
@@ -140,7 +146,7 @@ NMplotBSV <- function(data,regex.eta,names.eta=NULL,parameters=NULL,col.id="ID",
 ### get eta labels
     if(auto.map){
         if(is.null(names.eta)){
-            if(!file.exists(file.mod)){
+            if(is.null(file.mod)||!file.exists(file.mod)){
                 stop("Either provide `file.mod` with `auto.map=TRUE` or `names.eta` as a data.frame associating ETAs and parameters.")
             }
             names.eta <- NMdata:::NMrelateOne(file.mod,par.type="omega",as.fun="data.table")
