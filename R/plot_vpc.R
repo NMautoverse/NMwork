@@ -19,6 +19,13 @@ plot_vpc <- function(
                      .y_axis_lab = "Percentiles and associated 95% CI\nprediction-corrected concentration (ng/mL)"
                      ) {
     .vpcdata = .vpcdata[]
+
+    ## stratification columns. Unstratified VPCs have no strat element,
+    ## and data.table requires `by` to be character.
+    cols.strat <- names(.vpcdata$strat)
+    if(is.null(cols.strat)) cols.strat <- character(0)
+    dt.bins <- tidyvpc:::bininfo.tidyvpcobj(o = .vpcdata, by.strata = length(cols.strat)>0)
+    dt.bins <- dt.bins[, .(x = sort(unique(c(xleft, xright)))), by = cols.strat]
     
     ## ## avoid tidyvpc requirement for function/packge
     ## loadres <- requireNamespace("tidyvpc",quietly=TRUE)
@@ -43,7 +50,7 @@ plot_vpc <- function(
         # observed median by bin
         geom_line(data = .vpcdata$stats, aes(x = xbin, y = y, linetype = qname), color = "black") +
         # bin lines on top of plot
-        geom_rug(data = tidyvpc:::bininfo.tidyvpcobj(o = .vpcdata, by.strata = T)[, .(x = sort(unique(c(xleft, xright)))), by = names(.vpcdata$strat)], aes(x = x), inherit.aes = FALSE, sides = "t") +
+        geom_rug(data = dt.bins, aes(x = x), inherit.aes = FALSE, sides = "t") +
         theme_bw() +
         # stratify/facet on plot object after creating the base plot.
         # facet_wrap(STUDY~PARENT+POP, scales = "free") +
