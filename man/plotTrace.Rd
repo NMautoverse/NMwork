@@ -11,6 +11,7 @@ plotTrace(
   col.label = NULL,
   transform = FALSE,
   tableno = "all",
+  data = NULL,
   return = "plot",
   ...
 )
@@ -24,10 +25,24 @@ plotTrace(
 
 \item{col.label}{the column in the parameter table which we will use for labeling the plot panels.}
 
+\item{transform}{If `TRUE`, apply the transformations in the
+`trans` column to the values before plotting. The `trans`
+column is taken from `pars` if available, otherwise from
+`data`.}
+
+\item{tableno}{Passed to `NMdata::NMreadExt()`.}
+
+\item{data}{Optional result of `readTrace()`. If provided,
+`file.mod`, `tableno` and `...` are not used, and `pars` is
+only used for `transform`.}
+
 \item{return}{return "plot" (default) or "data" (formatted iterations in data.frame)}
 
 \item{...}{Passed to `NMdata::NMreadExt()`.}
 }
 \description{
 Plot parameter estimation iterations
+}
+\seealso{
+readTrace
 }

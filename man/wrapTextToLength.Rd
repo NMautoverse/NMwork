@@ -14,6 +14,12 @@ wrapTextToLength(
 }
 \arguments{
 \item{text}{string to be wrapped}
+
+\item{page_width}{}
+
+\item{font_size}{}
+
+\item{font_family}{}
 }
 \description{
 Take script path and test if it is too long to fit on a typical
