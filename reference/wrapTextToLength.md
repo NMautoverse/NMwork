@@ -21,3 +21,9 @@ wrapTextToLength(
 - text:
 
   string to be wrapped
+
+- page_width:
+
+- font_size:
+
+- font_family:

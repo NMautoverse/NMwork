@@ -12,6 +12,7 @@ plotTrace(
   col.label = NULL,
   transform = FALSE,
   tableno = "all",
+  data = NULL,
   return = "plot",
   ...
 )
@@ -40,6 +41,22 @@ plotTrace(
   the column in the parameter table which we will use for labeling the
   plot panels.
 
+- transform:
+
+  If \`TRUE\`, apply the transformations in the \`trans\` column to the
+  values before plotting. The \`trans\` column is taken from \`pars\` if
+  available, otherwise from \`data\`.
+
+- tableno:
+
+  Passed to \`NMdata::NMreadExt()\`.
+
+- data:
+
+  Optional result of \`readTrace()\`. If provided, \`file.mod\`,
+  \`tableno\` and \`...\` are not used, and \`pars\` is only used for
+  \`transform\`.
+
 - return:
 
   return "plot" (default) or "data" (formatted iterations in data.frame)
@@ -47,3 +64,7 @@ plotTrace(
 - ...:
 
   Passed to \`NMdata::NMreadExt()\`.
+
+## See also
+
+readTrace
