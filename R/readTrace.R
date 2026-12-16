@@ -32,7 +32,11 @@ readTrace <- function(file.mod,pars=NULL,label.by="parameter",col.label=NULL,tab
   file.ext <- fnExtension(file.mod,".ext")
   file.ext <- findExt(file.ext)
 
-  iters <- NMreadExt(file=file.ext,return="iterations",as.fun="data.table",tableno=tableno,...)
+  iters <- try(NMreadExt(file=file.ext,return="iterations",as.fun="data.table",tableno=tableno,...))
+  if(inherits(iters,"try-error")||is.null(iters)){
+    message("No iterations found in ext file.")
+    return(invisible(NULL))
+  }
   
   if(FALSE) {
     

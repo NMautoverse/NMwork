@@ -179,7 +179,11 @@ createParameterTable <- function(file.lst,args.ParsText=NULL,df.repair=NULL,by.r
 
   ### Off-diagonal elements are automatically identified by NMreadParsText().
   
-  pars <- NMreadExt(file=file.ext,as.fun="data.table")
+  pars <- try(NMreadExt(file=file.ext,as.fun="data.table"))
+  if(inherits(pars,"try-error")){
+    message("ext file could not be read. Did the model terminate?")
+    return(invisible(NULL))
+}
   
   if(is.null(df.labs)){
     labs <- do.call(NMreadParsText,

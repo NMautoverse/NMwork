@@ -7,6 +7,7 @@ from Nonmem}
 \usage{
 NMplotBSV(
   data,
+  file.mod,
   regex.eta,
   names.eta = NULL,
   parameters = NULL,
@@ -17,7 +18,6 @@ NMplotBSV(
   show = TRUE,
   return.data = FALSE,
   title = NULL,
-  file.mod,
   structure = "flat",
   use.phi,
   auto.map,
@@ -29,6 +29,13 @@ NMplotBSV(
 \arguments{
 \item{data}{A dataset - will be converted to data.frame so
 data.table is OK.}
+
+\item{file.mod}{If used, parameter names that ETA's are associated
+with will be derived by looking at \code{$PRED} or \code{$PK}
+in the control stream. Essentially, it looks for where the
+ETA's are found and look for a parameter name to the left of a
+`=` sign. Alternatively, you can hard-code the ETA-parameter
+relationship using \code{regex.eta}.}
 
 \item{regex.eta}{A regular expression defining the naming of the
 ETA's of interest. See `file.mod` too.}
@@ -52,13 +59,6 @@ covariates to plot the random effects against.}
 \item{return.data}{If TRUE, the identified ETA's together with
 subject id and covariates will be returned in both wide and
 long format. If FALSE, you just get the plots.}
-
-\item{file.mod}{If used, parameter names that ETA's are associated
-with will be derived by looking at \code{$PRED} or \code{$PK}
-in the control stream. Essentially, it looks for where the
-ETA's are found and look for a parameter name to the left of a
-`=` sign. Alternatively, you can hard-code the ETA-parameter
-relationship using \code{regex.eta}.}
 
 \item{fun.file}{If saving plots, this function can be used to
 translate the file names. The inputs given to the function
