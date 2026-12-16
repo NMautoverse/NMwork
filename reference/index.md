@@ -80,8 +80,12 @@
 - [`printParameterTable()`](https://nmautoverse.github.io/NMwork/reference/printParameterTable.md)
   : Print parameter table to console, flextable, latex, or (latex) pdf
   file
+- [`readTrace()`](https://nmautoverse.github.io/NMwork/reference/readTrace.md)
+  : Read and format parameter estimation iterations
 - [`scriptPaths()`](https://nmautoverse.github.io/NMwork/reference/scriptPaths.md)
   : Create list of script paths and other info related to a script
+- [`sumoPrint()`](https://nmautoverse.github.io/NMwork/reference/sumoPrint.md)
+  : Summarize a Nonmem run using PsN's sumo
 - [`transDefaultCoding()`](https://nmautoverse.github.io/NMwork/reference/transDefaultCoding.md)
   : applies default coding of the trans column
 - [`wrapTextToLength()`](https://nmautoverse.github.io/NMwork/reference/wrapTextToLength.md)
