@@ -14,7 +14,7 @@ plotEstCor <- function(file.lst,pars=NULL,label.by="parameter",col.label=NULL){
     ## file.lst <- "models/run372.lst"
     model.lab <- basename(file.lst) |> fnExtension("")
 
-
+  
     ## source("functions/addOmegaCorr.R")
     file.cor <- fnExtension(file.lst,"cor")
     if(!file.exists(file.cor)) stop("correlation estimate (.cor file) not found.")
@@ -77,10 +77,12 @@ plotEstCor <- function(file.lst,pars=NULL,label.by="parameter",col.label=NULL){
                          !is.na(get(paste0("parameter",".j")))
                          ]
     } else {
+      
+      col.label <- "label"
         dt.cor[,(paste(col.label,"i",sep=".")):=parameter.i]
         dt.cor[,(paste(col.label,"j",sep=".")):=parameter.j]
-        dt.cor[,label.i := (paste(col.label,"i",sep="."))]
-        dt.cor[,label.j := (paste(col.label,"j",sep="."))]
+        ## dt.cor[,label.i := (paste(col.label,"i",sep="."))]
+        ## dt.cor[,label.j := (paste(col.label,"j",sep="."))]
         ## dt.cor[,symbol.j:=parameter.j]
         ## dt.cor[,symbol2.i:=parameter.i]
         ## dt.cor[,symbol2.j:=parameter.j]
@@ -180,8 +182,7 @@ plotEstCor <- function(file.lst,pars=NULL,label.by="parameter",col.label=NULL){
         order(-value.abs)][
        ,.(label.i,label.j,value)]
 
-    ft1 <- flextable(tab1) |> autofit()
-    
-    list(plot=p.corr,corr_large=ft1)
+
+    list(plot=p.corr,cor_large=tab1)
     
 }
