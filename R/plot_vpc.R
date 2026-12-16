@@ -54,7 +54,6 @@ plot_vpc <- function(
         theme_bw() +
         # stratify/facet on plot object after creating the base plot.
         # facet_wrap(STUDY~PARENT+POP, scales = "free") +
-        scale_fill_manual(values = c("gray50", "steelblue", "gray50")) +
         scale_color_manual(
             name = "Simulated Percentiles\nMedian (lines) 95% CI (areas)",
             breaks = c("q0.05", "q0.5", "q0.95"),
